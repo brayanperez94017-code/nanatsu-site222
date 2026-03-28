@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nanatsu no Taizai ULTRA</title><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ font-family:'Segoe UI',sans-serif;
+ color:white;
+ overflow-x:hidden;
+
+ background-image: url("https://images8.alphacoders.com/738/thumb-1920-738207.png");
+ background-size: cover;
+ background-position: center;
+ background-repeat: no-repeat;
+ background-attachment: fixed;
+}
+
+canvas{
+ position:fixed;
+ top:0;left:0;
+ z-index:-1;
+}
+
+header{
+ background:rgba(0,0,0,0.8);
+ padding:30px;
+ text-align:center;
+}
+
+header h1{font-size:50px}
+
+nav{
+ display:flex;
+ justify-content:center;
+ gap:20px;
+ background:#000;
+ padding:15px;
+ position:sticky;top:0;
+}
+
+nav a{color:#ffd700;text-decoration:none}
+
+.section{
+ margin:30px;
+ padding:25px;
+ border-radius:15px;
+ background:rgba(0,0,0,0.8);
+}
+
+.cards{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:20px;
+}
+
+.card{
+ background:#111;
+ border-radius:15px;
+ overflow:hidden;
+ cursor:pointer;
+ transition:.3s;
+}
+
+.card:hover{transform:scale(1.05);box-shadow:0 0 15px #a020f0}
+
+.card img{width:100%;height:280px;object-fit:cover}
+.card h3{text-align:center;padding:10px}
+
+.overlay{
+ position:fixed;
+ width:100%;height:100%;
+ background:rgba(0,0,0,0.95);
+ display:none;
+ justify-content:center;
+ align-items:center;
+ flex-direction:column;
+}
+
+.overlay img{max-width:300px}
+.close{position:absolute;top:20px;right:30px;cursor:pointer;font-size:30px}
+
+.search{text-align:center;margin:20px}
+.search input{padding:10px;width:60%;border-radius:10px;border:none}
+
+footer{text-align:center;padding:20px;background:#000}
+</style></head><body><!-- MUSICA --><audio autoplay loop>
+<source src="https://images.alphacoders.com/606/606264.jpg" type="audio/mpeg">
+</audio><!-- PARTÍCULAS --><canvas id="particles"></canvas>
+
+<header>
+<h1>Nanatsu no Taizai </h1>
+<p>programaçao de qualidade 🔥</p>
+</header><nav>
+<a href="#pecados">7 Pecados</a>
+<a href="#mandamentos">10 Mandamentos</a>
+</nav><div class="search">
+<input type="text" placeholder="Pesquisar personagem..." onkeyup="buscar(this.value)">
+</div><div class="section">
+<h2>7 Pecados</h2>
+<div class="cards" id="pecadosList"></div>
+</div><div class="section">
+<h2>10 Mandamentos</h2>
+<div class="cards" id="mandamentosList"></div>
+</div><div class="overlay" id="overlay">
+<span class="close" onclick="fechar()">X</span>
+<img id="imgPerso">
+<p id="textoPerso"></p>
+</div><footer>
+<p>Primeira versão 🔥</p>
+</footer><script>
+const pecados=[
+ {nome:'Meliodas',img:'https://images8.alphacoders.com/951/thumb-1920-951072.png',desc:'Capitão dos Pecados'},
+ {nome:'Ban',img:'https://images8.alphacoders.com/904/thumb-1920-904849.png',desc:'Imortal'},
+ {nome:'King',img:'https://images6.alphacoders.com/964/thumb-1920-964860.jpg',desc:'Rei das fadas'},
+ {nome:'Diane',img:'https://wallpapercave.com/wp/wp4293703.jpg',desc:'Gigante'},
+ {nome:'Gowther',img:'https://wallpapercave.com/wp/wp9693903.jpg',desc:'Boneco mágico'},
+ {nome:'Merlin',img:'https://wallpapercave.com/wp/wp4728144.jpg',desc:'Maga suprema'},
+ {nome:'Escanor',img:'https://wallpapercave.com/wp/wp12274036.jpg',desc:'Mais forte ao meio-dia'}
+];
+
+const mandamentos=[
+ {nome:'Zeldris',img:'https://wallpapercave.com/wp/wp3071919.jpg',desc:'Líder'},
+ {nome:'Estarossa',img:'https://wallpapercave.com/wp/wp3134561.jpg',desc:'Poderoso'},
+ {nome:'Derieri',img:'https://wallpapercave.com/wp/wp4370414.png',desc:'Rápida'},
+ {nome:'Monspeet',img:'https://wallpapercave.com/wp/wp7812614.jpg',desc:'Fogo'},
+ {nome:'Galand',img:'https://wallpapercave.com/wp/wp8542234.jpg',desc:'Bruto'},
+ {nome:'Gloxinia',img:'https://wallpapercave.com/wp/wp7845818.png',desc:'Fada'},
+ {nome:'Drole',img:'https://i.pinimg.com/originals/29/69/6b/29696bf14b72b3ffb99220a871ab1ea6.jpg',desc:'mandamento'},
+ {nome:'Grayroad',img:'https://s.aficionados.com.br/imagens/grayroad_cke.jpg',desc:'Demônio'},
+ {nome:'Fraudrin',img:'https://1.bp.blogspot.com/-JOFN7RsJTDo/Xy6pA9mj1yI/AAAAAAAAqJA/29nQg2W_1U06u_c5TJZuYYc5HPm7bPi0QCLcBGAsYHQ/s1600/fraudrin-5.jpg',desc:'Vilão'}
+];
+
+function criar(lista,el){
+ el.innerHTML='';
+ lista.forEach(p=>{
+  el.innerHTML+=`<div class="card" onclick="abrir('${p.img}','${p.desc}')">
+  <img src="${p.img}">
+  <h3>${p.nome}</h3></div>`;
+ });
+}
+
+function abrir(img,txt){
+ overlay.style.display='flex';
+ imgPerso.src=img;
+ textoPerso.innerText=txt;
+}
+
+function fechar(){overlay.style.display='none'}
+
+function buscar(v){
+ v=v.toLowerCase();
+ let all=[...pecados,...mandamentos];
+ let f=all.filter(p=>p.nome.toLowerCase().includes(v));
+ criar(f,pecadosList);
+ mandamentosList.innerHTML='';
+}
+
+criar(pecados,pecadosList);
+criar(mandamentos,mandamentosList);
+
+// PARTÍCULAS
+const canvas=document.getElementById('particles');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let particles=[];
+for(let i=0;i<80;i++){
+ particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:2+Math.random()*3,d:Math.random()*1});
+}
+
+function draw(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.fillStyle='#a020f0';
+ particles.forEach(p=>{
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+  ctx.fill();
+  p.y+=p.d;
+  if(p.y>canvas.height) p.y=0;
+ });
+ requestAnimationFrame(draw);
+}
+
+draw();
+</script></body>
+</html>
